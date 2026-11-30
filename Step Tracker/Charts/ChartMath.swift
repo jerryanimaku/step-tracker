@@ -9,6 +9,13 @@ import Foundation
 import Algorithms
 
 struct ChartMath {
+    private static func weekdayDate(_ date: Date) -> Date {
+        let calendar = Calendar.current
+        let week = calendar.dateInterval(of: .weekOfYear, for: .now)!.start
+        let offset = (calendar.component(.weekday, from: date) - calendar.firstWeekday + 7) % 7
+        return calendar.date(byAdding: .day, value: offset, to: week)!
+    }
+
 
     static func averageWeekdayCount(
         for metric: [HealthMetric]
@@ -30,7 +37,7 @@ struct ChartMath {
             let avgSteps = total / Double(array.count)
 
             weekdayChartData.append(
-                .init(date: firstValue.date, value: avgSteps)
+                .init(date: weekdayDate(firstValue.date), value: avgSteps)
             )
         }
 
@@ -50,6 +57,12 @@ struct ChartMath {
 
         for i in 1..<sortedWeights.count {
             let date = sortedWeights[i].date
+            let previous = sortedWeights[i - 1].date
+            // A change over a missing day is not a daily change.
+            let calendar = Calendar.current
+            guard let nextDay = calendar.date(byAdding: .day, value: 1,
+                to: calendar.startOfDay(for: previous)),
+                calendar.isDate(nextDay, inSameDayAs: date) else { continue }
             let diff = sortedWeights[i].value - sortedWeights[i - 1].value
 
             diffValues.append((date: date, value: diff))
@@ -72,10 +85,11 @@ struct ChartMath {
             let avgWeightDiff = total / Double(array.count)
 
             weekdayChartData.append(
-                .init(date: firstValue.date, value: avgWeightDiff)
+                .init(date: weekdayDate(firstValue.date), value: avgWeightDiff)
             )
         }
 
         return weekdayChartData
     }
 }
+

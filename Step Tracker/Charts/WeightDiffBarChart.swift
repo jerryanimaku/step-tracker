@@ -13,6 +13,7 @@ struct WeightDiffBarChart: View {
     @State private var rawSelectedDate: Date?
 
     var chartData: [WeekdayChartData]
+    var periodDays: Int = 28
 
     var selectedData: WeekdayChartData? {
         guard let rawSelectedDate else { return nil }
@@ -29,7 +30,7 @@ struct WeightDiffBarChart: View {
                         .font(.title3.bold())
                         .foregroundStyle(.indigo)
 
-                    Text("Per Weekday (Last 28 Days)")
+                    Text("Per Weekday (Last \(periodDays) Days)")
                         .font(.caption)
                 }
 
@@ -98,3 +99,4 @@ struct WeightDiffBarChart: View {
 #Preview {
     WeightDiffBarChart(chartData: MockData.weightDiffs)
 }
+
