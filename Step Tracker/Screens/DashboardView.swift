@@ -11,143 +11,78 @@ import HealthKit
 
 enum HealthMetricContext: CaseIterable, Identifiable {
     case steps, weight
-
     var id: Self { self }
-
-    var title: String {
-        switch self {
-        case .steps:
-            return "Steps"
-        case .weight:
-            return "Weight"
-        }
-    }
+    var title: String { self == .steps ? "Steps" : "Weight" }
 }
 
 struct DashboardView: View {
-
-    @Environment(HealthKitManager.self) private var hkManager
-
-    @AppStorage("hasSeenPermissionPriming")
-    private var hasSeenPermissionPriming = false
-
-    @State private var isShowingPermissionPrimingSheet = false
+    @Environment(HealthKitManager.self) private var manager
+    @AppStorage("hasSeenPermissionPriming") private var hasSeen = false
+    @State private var showPermissions = false
     @State private var selectedStat: HealthMetricContext = .steps
-
-    var isSteps: Bool {
-        selectedStat == .steps
-    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    Picker("Selected Stat", selection: $selectedStat) {
-                        ForEach(HealthMetricContext.allCases) { metric in
-                            Text(metric.title)
-                                .tag(metric)
+                    Picker("Metric", selection: $selectedStat) {
+                        ForEach(HealthMetricContext.allCases) { Text($0.title).tag($0) }
+                    }.pickerStyle(.segmented)
+                    if manager.isLoading { ProgressView("Loading measurements…") }
+                    if let error = manager.errorMessage {
+                        VStack {
+                            Text(error).foregroundStyle(.red)
+                            Button("Retry") { Task { await manager.fetchAllData() } }
                         }
                     }
-                    .pickerStyle(.segmented)
-
-                    switch selectedStat {
-                    case .steps:
-                        StepBarChart(
-                            selectedStat: selectedStat,
-                            chartData: hkManager.stepData
-                        )
-
-                        StepPieChart(
-                            chartData: ChartMath.averageWeekdayCount(
-                                for: hkManager.stepData
-                            )
-                        )
-
-                    case .weight:
-                        WeightLineChart(
-                            selectedStat: selectedStat,
-                            chartData: hkManager.weightData
-                        )
-
-                        WeightDiffBarChart(
-                            chartData: ChartMath.averageDailyWeightDiffs(
-                                for: hkManager.weightDiffData
-                            )
-                        )
+                    if selectedStat == .steps {
+                        if manager.stepData.contains(where: { $0.value > 0 }) {
+                            StepBarChart(selectedStat: .steps, chartData: manager.stepData)
+                            StepPieChart(chartData: ChartMath.averageWeekdayCount(for: manager.stepData))
+                        } else { emptyData }
+                    } else {
+                        if manager.weightData.isEmpty { emptyData }
+                        else {
+                            WeightLineChart(selectedStat: .weight, chartData: manager.weightData)
+                            let differences = ChartMath.averageDailyWeightDiffs(for: manager.weightDiffData)
+                            if differences.isEmpty {
+                                Text("Weight changes need measurements on two consecutive days.")
+                                    .foregroundStyle(.secondary)
+                            } else { WeightDiffBarChart(chartData: differences) }
+                        }
                     }
-                }
-                .padding()
-            }
-            .task {
-                await loadDashboard()
+                    NavigationLink("View or add \(selectedStat.title.lowercased())", value: selectedStat)
+                }.padding()
             }
             .navigationTitle("Dashboard")
-            .navigationDestination(for: HealthMetricContext.self) { metric in
-                HealthDataListView(metric: metric)
+            .navigationDestination(for: HealthMetricContext.self) { HealthDataListView(metric: $0) }
+            .toolbar {
+                Button("Health access", systemImage: "heart.text.square") { showPermissions = true }
             }
-            .sheet(
-                isPresented: $isShowingPermissionPrimingSheet,
-                onDismiss: {
-                    Task {
-                        await hkManager.fetchAllData()
-                    }
-                }
-            ) {
-                HealthKitPermissionPrimingView(
-                    hasSeen: $hasSeenPermissionPriming
-                )
+            .task {
+                guard ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else { return }
+                if hasSeen { await manager.fetchAllData() } else { showPermissions = true }
             }
+            .refreshable { await manager.fetchAllData() }
+            .sheet(isPresented: $showPermissions, onDismiss: {
+                Task { await manager.fetchAllData() }
+            }) { HealthKitPermissionPrimingView(hasSeen: $hasSeen) }
         }
-        .tint(isSteps ? .pink : .indigo)
+        .tint(selectedStat == .steps ? .pink : .indigo)
     }
 
-    @MainActor
-    private func loadDashboard() async {
-        // Canvas previews use in-memory mock data.
-        if ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" {
-            return
-        }
-
-        #if DEBUG && targetEnvironment(simulator)
-        do {
-            try await hkManager.store.requestAuthorization(
-                toShare: hkManager.types,
-                read: hkManager.types
-            )
-
-            let seedKey = "didSeedSimulatorHealthDataV1"
-
-            if !UserDefaults.standard.bool(forKey: seedKey) {
-                try await hkManager.addSimulatorData()
-                UserDefaults.standard.set(true, forKey: seedKey)
-            }
-
-            await hkManager.fetchAllData()
-
-            print("Steps: \(hkManager.stepData.count)")
-            print("Weights: \(hkManager.weightData.count)")
-            print("Weights for differences: \(hkManager.weightDiffData.count)")
-        } catch {
-            print("❌ Simulator data setup failed: \(error)")
-        }
-        #else
-        if hasSeenPermissionPriming {
-            await hkManager.fetchAllData()
-        } else {
-            isShowingPermissionPrimingSheet = true
-        }
-        #endif
+    private var emptyData: some View {
+        ContentUnavailableView("No available \(selectedStat.title.lowercased()) data",
+            systemImage: "chart.bar", description: Text(
+                "There may be no records, or access may be restricted. Add data below or check Apple Health permissions."
+            ))
     }
 }
 
 #Preview {
     let manager = HealthKitManager()
-    let weights = MockData.weights.sorted { $0.date < $1.date }
-
     manager.stepData = MockData.steps.sorted { $0.date < $1.date }
-    manager.weightData = weights
-    manager.weightDiffData = weights
-
-    return DashboardView()
-        .environment(manager)
+    manager.weightData = MockData.weights.sorted { $0.date < $1.date }
+    manager.weightDiffData = manager.weightData
+    return DashboardView().environment(manager)
 }
