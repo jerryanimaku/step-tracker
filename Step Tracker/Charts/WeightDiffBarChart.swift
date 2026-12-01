@@ -99,3 +99,4 @@ struct WeightDiffBarChart: View {
 #Preview {
     WeightDiffBarChart(chartData: MockData.weightDiffs)
 }
+

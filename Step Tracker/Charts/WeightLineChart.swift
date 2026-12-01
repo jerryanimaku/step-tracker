@@ -22,6 +22,10 @@ struct WeightLineChart: View {
         }
     }
 
+    var averageWeight: Double {
+        chartData.isEmpty ? 0 : chartData.reduce(0) { $0 + $1.value } / Double(chartData.count)
+    }
+
     var minValue: Double {
         chartData.map { $0.value }.min() ?? 0
     }
@@ -35,7 +39,7 @@ struct WeightLineChart: View {
                             .font(.title3.bold())
                             .foregroundStyle(.indigo)
 
-                        Text("Avg: 180 lbs")
+                        Text("Avg: \(averageWeight.formatted(.number.precision(.fractionLength(1)))) lb")
                             .font(.caption)
                     }
 
@@ -56,10 +60,6 @@ struct WeightLineChart: View {
                                     spacing: 0,
                                     overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { annotationView }
                 }
-
-                RuleMark(y: .value("Goal", 155))
-                    .foregroundStyle(.mint)
-                    .lineStyle(.init(lineWidth: 1, dash: [5]))
 
                 ForEach(chartData) { weight in
                     AreaMark(
@@ -121,3 +121,4 @@ struct WeightLineChart: View {
 #Preview {
     WeightLineChart(selectedStat: .weight, chartData: MockData.weights)
 }
+
