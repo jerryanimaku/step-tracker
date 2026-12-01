@@ -11,7 +11,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		E9E2621430BCCA26009E5D55 /* PBXContainerItemProxy */ = {
+		E9E2625130BE677D009E5D55 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E98F75A83063155F00122503 /* Project object */;
 			proxyType = 1;
@@ -22,7 +22,7 @@
 
 /* Begin PBXFileReference section */
 		E98F75B03063155F00122503 /* Step Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Step Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		E9E2621030BCCA26009E5D55 /* StepTrackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StepTrackerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E9E2624D30BE677D009E5D55 /* StepTrackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StepTrackerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -31,7 +31,7 @@
 			path = "Step Tracker";
 			sourceTree = "<group>";
 		};
-		E9E2621130BCCA26009E5D55 /* StepTrackerTests */ = {
+		E9E2624E30BE677D009E5D55 /* StepTrackerTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = StepTrackerTests;
 			sourceTree = "<group>";
@@ -45,7 +45,7 @@
 				E9BA3CC330AB89260018A7E6 /* Algorithms in Frameworks */,
 			);
 		};
-		E9E2620D30BCCA26009E5D55 /* Frameworks */ = {
+		E9E2624A30BE677D009E5D55 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
 			);
@@ -57,7 +57,7 @@
 			isa = PBXGroup;
 			children = (
 				E98F75B23063155F00122503 /* Step Tracker */,
-				E9E2621130BCCA26009E5D55 /* StepTrackerTests */,
+				E9E2624E30BE677D009E5D55 /* StepTrackerTests */,
 				E98F75B13063155F00122503 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -66,7 +66,7 @@
 			isa = PBXGroup;
 			children = (
 				E98F75B03063155F00122503 /* Step Tracker.app */,
-				E9E2621030BCCA26009E5D55 /* StepTrackerTests.xctest */,
+				E9E2624D30BE677D009E5D55 /* StepTrackerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -95,25 +95,25 @@
 			productReference = E98F75B03063155F00122503 /* Step Tracker.app */;
 			productType = "com.apple.product-type.application";
 		};
-		E9E2620F30BCCA26009E5D55 /* StepTrackerTests */ = {
+		E9E2624C30BE677D009E5D55 /* StepTrackerTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E9E2621830BCCA26009E5D55 /* Build configuration list for PBXNativeTarget "StepTrackerTests" */;
+			buildConfigurationList = E9E2625330BE677D009E5D55 /* Build configuration list for PBXNativeTarget "StepTrackerTests" */;
 			buildPhases = (
-				E9E2620C30BCCA26009E5D55 /* Sources */,
-				E9E2620D30BCCA26009E5D55 /* Frameworks */,
-				E9E2620E30BCCA26009E5D55 /* Resources */,
+				E9E2624930BE677D009E5D55 /* Sources */,
+				E9E2624A30BE677D009E5D55 /* Frameworks */,
+				E9E2624B30BE677D009E5D55 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				E9E2621530BCCA26009E5D55 /* PBXTargetDependency */,
+				E9E2625230BE677D009E5D55 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				E9E2621130BCCA26009E5D55 /* StepTrackerTests */,
+				E9E2624E30BE677D009E5D55 /* StepTrackerTests */,
 			);
 			name = StepTrackerTests;
 			productName = StepTrackerTests;
-			productReference = E9E2621030BCCA26009E5D55 /* StepTrackerTests.xctest */;
+			productReference = E9E2624D30BE677D009E5D55 /* StepTrackerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -129,7 +129,7 @@
 					E98F75AF3063155F00122503 = {
 						CreatedOnToolsVersion = 27.0;
 					};
-					E9E2620F30BCCA26009E5D55 = {
+					E9E2624C30BE677D009E5D55 = {
 						CreatedOnToolsVersion = 27.2;
 						TestTargetID = E98F75AF3063155F00122503;
 					};
@@ -153,7 +153,7 @@
 			projectRoot = "";
 			targets = (
 				E98F75AF3063155F00122503 /* Step Tracker */,
-				E9E2620F30BCCA26009E5D55 /* StepTrackerTests */,
+				E9E2624C30BE677D009E5D55 /* StepTrackerTests */,
 			);
 		};
 /* End PBXProject section */
@@ -164,7 +164,7 @@
 			files = (
 			);
 		};
-		E9E2620E30BCCA26009E5D55 /* Resources */ = {
+		E9E2624B30BE677D009E5D55 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -177,7 +177,7 @@
 			files = (
 			);
 		};
-		E9E2620C30BCCA26009E5D55 /* Sources */ = {
+		E9E2624930BE677D009E5D55 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
 			);
@@ -185,10 +185,10 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		E9E2621530BCCA26009E5D55 /* PBXTargetDependency */ = {
+		E9E2625230BE677D009E5D55 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = E98F75AF3063155F00122503 /* Step Tracker */;
-			targetProxy = E9E2621430BCCA26009E5D55 /* PBXContainerItemProxy */;
+			targetProxy = E9E2625130BE677D009E5D55 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -341,7 +341,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
@@ -376,7 +376,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
@@ -384,7 +384,7 @@
 			};
 			name = Release;
 		};
-		E9E2621630BCCA26009E5D55 /* Debug configuration for PBXNativeTarget "StepTrackerTests" */ = {
+		E9E2625430BE677D009E5D55 /* Debug configuration for PBXNativeTarget "StepTrackerTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -406,7 +406,7 @@
 			};
 			name = Debug;
 		};
-		E9E2621730BCCA26009E5D55 /* Release configuration for PBXNativeTarget "StepTrackerTests" */ = {
+		E9E2625530BE677D009E5D55 /* Release configuration for PBXNativeTarget "StepTrackerTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -447,11 +447,11 @@
 			);
 			defaultConfigurationName = Release;
 		};
-		E9E2621830BCCA26009E5D55 /* Build configuration list for PBXNativeTarget "StepTrackerTests" */ = {
+		E9E2625330BE677D009E5D55 /* Build configuration list for PBXNativeTarget "StepTrackerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				E9E2621630BCCA26009E5D55 /* Debug configuration for PBXNativeTarget "StepTrackerTests" */,
-				E9E2621730BCCA26009E5D55 /* Release configuration for PBXNativeTarget "StepTrackerTests" */,
+				E9E2625430BE677D009E5D55 /* Debug configuration for PBXNativeTarget "StepTrackerTests" */,
+				E9E2625530BE677D009E5D55 /* Release configuration for PBXNativeTarget "StepTrackerTests" */,
 			);
 			defaultConfigurationName = Release;
 		};

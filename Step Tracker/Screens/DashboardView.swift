@@ -25,6 +25,18 @@ struct DashboardView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
+                    Picker("Data engine", selection: Binding(
+                        get: { manager.engineChoice },
+                        set: { choice in
+                            manager.engineChoice = choice
+                            Task { await manager.fetchAllData() }
+                        }
+                    )) {
+                        ForEach(HealthKitManager.EngineChoice.allCases) {
+                            Text($0.rawValue).tag($0)
+                        }
+                    }.pickerStyle(.segmented).disabled(manager.isLoading)
+                    NavigationLink("Research comparison") { ResearchView() }
                     Picker("Metric", selection: $selectedStat) {
                         ForEach(HealthMetricContext.allCases) { Text($0.title).tag($0) }
                     }.pickerStyle(.segmented)

@@ -62,64 +62,13 @@ class HealthKitManager {
         await fetchAllData()
     }
 
-    func fetchStepCount() async {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
-        let endDate = calendar.date(
-            byAdding: .day, value: 1, to: today
-        )!
-        let startDate = calendar.date(
-            byAdding: .day, value: -28, to: endDate
-        )!
-
-        let queryPredicate = HKQuery.predicateForSamples(
-            withStart: startDate,
-            end: endDate
-        )
-
-        let samplePredicate = HKSamplePredicate.quantitySample(
-            type: HKQuantityType(.stepCount),
-            predicate: queryPredicate
-        )
-
-        let query = HKStatisticsCollectionQueryDescriptor(
-            predicate: samplePredicate,
-            options: .cumulativeSum,
-            anchorDate: endDate,
-            intervalComponents: .init(day: 1)
-        )
-
-        do {
-            let results = try await query.result(for: store)
-
-            var measurements: [HealthMetric] = []
-            results.enumerateStatistics(from: startDate, to: endDate.addingTimeInterval(-0.001)) { statistic, _ in
-                measurements.append(HealthMetric(
-                    date: statistic.startDate,
-                    value: statistic.sumQuantity()?.doubleValue(for: .count()) ?? 0
-                ))
-            }
-            stepData = measurements.sorted { $0.date < $1.date }
-        } catch {
-            errorMessage = "Could not load steps: \(error.localizedDescription)"
-        }
+    enum EngineChoice: String, CaseIterable, Identifiable {
+        case gcd = "GCD", swift = "Swift"
+        var id: String { rawValue }
     }
-
-    func fetchWeights() async {
-        do {
-            weightData = try await fetchWeightMeasurements(days: 28)
-        } catch {
-            errorMessage = "Could not load weights: \(error.localizedDescription)"
-        }
-    }
-
-    func fetchWeightForDifferentials() async {
-        do {
-            weightDiffData = try await fetchWeightMeasurements(days: 29)
-        } catch {
-            errorMessage = "Could not load weight changes: \(error.localizedDescription)"
-        }
-    }
+    var engineChoice = EngineChoice.swift
+    private let gcdEngine = GCDHealthEngine()
+    private let swiftEngine = SwiftHealthEngine()
 
     func fetchAllData() async {
         guard !isLoading else { refreshPending = true; return }
@@ -132,54 +81,20 @@ class HealthKitManager {
                 Task { await self.fetchAllData() }
             }
         }
-        await fetchStepCount()
-        await fetchWeights()
-        await fetchWeightForDifferentials()
-    }
-
-    private func fetchWeightMeasurements(
-        days: Int
-    ) async throws -> [HealthMetric] {
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
-        let endDate = calendar.date(
-            byAdding: .day, value: 1, to: today
-        )!
-        let startDate = calendar.date(
-            byAdding: .day, value: -days, to: endDate
-        )!
-
-        let queryPredicate = HKQuery.predicateForSamples(
-            withStart: startDate,
-            end: endDate
-        )
-
-        let samplePredicate = HKSamplePredicate.quantitySample(
-            type: HKQuantityType(.bodyMass),
-            predicate: queryPredicate
-        )
-
-        let query = HKStatisticsCollectionQueryDescriptor(
-            predicate: samplePredicate,
-            options: .mostRecent,
-            anchorDate: endDate,
-            intervalComponents: .init(day: 1)
-        )
-
-        let results = try await query.result(for: store)
-
-        // Missing measurements should not become zero-pound weights.
-        return results.statistics().compactMap { statistic -> HealthMetric? in
-            guard let quantity = statistic.mostRecentQuantity() else {
-                return nil
+        let end = calendar.date(byAdding: .day, value: 1,
+            to: calendar.startOfDay(for: Date()))!
+        let request = HealthRequest(days: 28, end: end)
+        do {
+            let snapshot: HealthSnapshot
+            switch engineChoice {
+            case .gcd: snapshot = try await gcdEngine.fetch(request)
+            case .swift: snapshot = try await swiftEngine.fetch(request)
             }
-
-            return HealthMetric(
-                date: statistic.startDate,
-                value: quantity.doubleValue(for: .pound())
-            )
-        }
-        .sorted { $0.date < $1.date }
+            stepData = snapshot.steps
+            weightData = snapshot.weights
+            weightDiffData = snapshot.differenceWeights
+        } catch { errorMessage = error.localizedDescription }
     }
 
     #if DEBUG && targetEnvironment(simulator)
